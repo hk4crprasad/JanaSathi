@@ -2,6 +2,8 @@
 
 **ଜନସାଥୀ AI** is a voice-first civic complaint assistant for rural Odisha. A villager taps one big mic button and describes a problem out loud — broken water supply, potholes, dead streetlights, power cuts, blocked drains — in **Odia, Hindi or English (or a mix)**. JanaSathi asks short follow-up questions by voice, reads back a formal complaint, and hands over a **PDF in Odia + English**, copyable text, and the **official channels to submit it**.
 
+**Live demo: https://janasathi.phirmy.com** (real Sarvam voice — open on a phone and tap the mic)
+
 Built for the Scaler × Wispr Flow hackathon *"India Runs on Voice"* — theme: Public infrastructure and civic services.
 
 | Phone (360 px) | Laptop |
