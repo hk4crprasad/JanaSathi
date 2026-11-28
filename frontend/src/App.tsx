@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError, createSession, getConfig, getSession, sendTurn } from './api'
-import type { Complaint, Config, SessionInfo, Slots, TurnInput } from './api'
+import type { Complaint, Config, SessionInfo, Slots, TurnInput, TurnResponse } from './api'
 import ComplaintCards from './components/ComplaintCards'
 import DemoBanner from './components/DemoBanner'
 import MicButton from './components/MicButton'
@@ -14,6 +14,7 @@ import TypingBox from './components/TypingBox'
 import { speak, stopSpeaking } from './speak'
 import { STR, toLang } from './strings'
 import { useRecorder } from './useRecorder'
+import { useStreamingVoice } from './useStreamingVoice'
 
 const SESSION_KEY = 'janasathi_session_id'
 const WELCOME = 'Namaskar! I can help report a problem like water, roads or lights. Odia, Hindi or English?'
@@ -28,6 +29,7 @@ const ERROR_TEXT: Record<string, string> = {
   LLM_INVALID: "I didn't understand that. Please say it again.",
 }
 const STT_FAILED = ['STT_AUTH', 'STT_ERROR'] // these open the typing box
+const VOICE_ERROR: Record<string, string> = { MIC_BLOCKED: 'Microphone blocked — use the typing box', NETWORK: NETWORK_ERROR }
 
 interface View {
   state: string
@@ -93,12 +95,25 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [speaking, setSpeaking] = useState(false)
+  const [handsFree, setHandsFree] = useState(true)
   const playId = useRef(0) // lets a stale playback ignore its own end
   const lastAudio = useRef<string | null>(null)
+  const spoken = useRef(false) // has any reply been spoken yet? (the first tap speaks the greeting)
 
   const recorder = useRecorder((r) => send('blob' in r ? { audio: r.blob } : { silence: true }))
+  // Live streaming over /ws/voice; when it is unavailable the REST recorder above is used instead.
+  const voice = useStreamingVoice({
+    sessionId,
+    language: view.language,
+    autoListen: handsFree,
+    expectAudio: config?.tts !== 'mock', // unknown yet -> assume server audio and wait briefly for it
+    onTurn: applyTurn,
+    onSessionLost: () => void sessionLost(),
+  })
 
   function play(text: string, audio: string | null, language: string | null) {
+    voice.cancel() // never talk over the live mic or a streamed reply
+    spoken.current = true
     const id = ++playId.current
     setSpeaking(true)
     void speak(text, audio, language).then(() => id === playId.current && setSpeaking(false))
@@ -107,6 +122,7 @@ export default function App() {
   function stopPlayback() {
     playId.current++
     stopSpeaking()
+    voice.interrupt()
     setSpeaking(false)
   }
 
@@ -131,6 +147,8 @@ export default function App() {
   async function startOver() {
     stopPlayback()
     recorder.cancel()
+    voice.cancel()
+    spoken.current = false
     setError(null)
     setLines([])
     lastAudio.current = null
@@ -143,30 +161,41 @@ export default function App() {
     }
   }
 
+  async function sessionLost() {
+    await startOver()
+    setError('Your session expired, so I started a new one.')
+  }
+
+  // Shows a turn (from REST or the voice socket); speaking it is up to the caller.
+  function applyTurn(r: TurnResponse) {
+    spoken.current = true
+    lastAudio.current = r.reply_audio
+    setView((v) => ({
+      state: r.state,
+      step: r.step,
+      language: r.language ?? v.language,
+      slots: r.slots,
+      reply: r.reply_text,
+      showTyping: r.show_typing || STT_FAILED.includes(r.error_code ?? ''),
+      complaint: r.complaint ?? v.complaint,
+    }))
+    setLines((l) => [...l, { you: r.transcript, bot: r.reply_text }])
+    setError(r.error_code ? (ERROR_TEXT[r.error_code] ?? 'Something went wrong. Please try again.') : null)
+  }
+
   async function send(input: TurnInput) {
     if (!sessionId || busy) return
     stopPlayback()
+    voice.cancel()
     setBusy(true)
     setError(null)
     try {
       const r = await sendTurn(sessionId, input)
-      lastAudio.current = r.reply_audio
-      setView((v) => ({
-        state: r.state,
-        step: r.step,
-        language: r.language ?? v.language,
-        slots: r.slots,
-        reply: r.reply_text,
-        showTyping: r.show_typing || STT_FAILED.includes(r.error_code ?? ''),
-        complaint: r.complaint ?? v.complaint,
-      }))
-      setLines((l) => [...l, { you: r.transcript, bot: r.reply_text }])
-      if (r.error_code) setError(ERROR_TEXT[r.error_code] ?? 'Something went wrong. Please try again.')
+      applyTurn(r)
       play(r.reply_text, r.reply_audio, r.language ?? view.language)
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
-        await startOver()
-        setError('Your session expired, so I started a new one.')
+        await sessionLost()
       } else {
         setError(failure(e, view.language))
       }
@@ -176,8 +205,30 @@ export default function App() {
   }
 
   const ended = view.state === 'FINAL' || view.state === 'CANCELLED'
-  const micState: MicState = busy ? 'thinking' : recorder.recording ? 'listening' : speaking ? 'speaking' : 'idle'
-  const message = recorder.error ?? error
+  const micState: MicState =
+    voice.state !== 'idle' ? voice.state : busy ? 'thinking' : recorder.recording ? 'listening' : speaking ? 'speaking' : 'idle'
+  const voiceError = voice.errorCode
+    ? voice.errorCode === 'RATE_LIMITED'
+      ? STR.rateLimited[toLang(view.language)]
+      : (ERROR_TEXT[voice.errorCode] ?? VOICE_ERROR[voice.errorCode] ?? 'Something went wrong. Please try again.')
+    : null
+  const message = recorder.error ?? voiceError ?? error
+  const typingNeeded = view.showTyping || !!recorder.error || ['MIC_BLOCKED', ...STT_FAILED].includes(voice.errorCode ?? '')
+  const listening = recorder.recording || voice.state === 'listening'
+
+  function micStart() {
+    stopPlayback()
+    if (!voice.available) return void recorder.start()
+    voice.unlock() // create/resume the AudioContext inside the tap
+    if (!spoken.current) {
+      spoken.current = true // first tap: speak the welcome, then the mic opens by itself
+      voice.greet(view.reply, view.language)
+      return
+    }
+    void voice.start().then((handled) => {
+      if (!handled) void recorder.start() // socket/worklet unavailable: REST recorder for this tap
+    })
+  }
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col items-center gap-5 pb-8" data-session={sessionId ?? ''}>
@@ -231,17 +282,33 @@ export default function App() {
           <>
             <MicButton
               state={micState}
-              level={recorder.level}
+              level={recorder.recording ? recorder.level : voice.level}
               disabled={!sessionId}
-              onStart={() => {
-                stopPlayback()
-                void recorder.start()
+              onStart={micStart}
+              onStop={() => {
+                voice.stop()
+                recorder.stop()
               }}
-              onStop={recorder.stop}
-              onInterrupt={stopPlayback}
+              onInterrupt={voice.available ? micStart : stopPlayback}
             />
-            {(view.showTyping || recorder.error) && <TypingBox disabled={busy || recorder.recording} onSend={(text) => send({ text })} />}
-            <SampleButtons demo={!!config?.demo_mode} disabled={busy || recorder.recording || !sessionId} onSample={(sample) => send({ sample })} />
+            {voice.partialText && (voice.state === 'listening' || voice.state === 'thinking') && (
+              <p lang={view.language ?? undefined} className="w-full rounded-xl bg-stone-100 p-3 text-2xl leading-snug">
+                {voice.partialText}
+              </p>
+            )}
+            {voice.available && (
+              <label className="flex min-h-14 w-full items-center gap-3 text-lg font-semibold">
+                <input
+                  type="checkbox"
+                  checked={handsFree}
+                  onChange={(e) => setHandsFree(e.target.checked)}
+                  className="h-7 w-7 accent-green-800"
+                />
+                Hands-free (mic opens by itself)
+              </label>
+            )}
+            {typingNeeded && <TypingBox disabled={busy || listening} onSend={(text) => send({ text })} />}
+            <SampleButtons demo={!!config?.demo_mode} disabled={busy || listening || !sessionId} onSample={(sample) => send({ sample })} />
           </>
         )}
 

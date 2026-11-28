@@ -15,6 +15,7 @@ services:
       TTS_SPEAKER: ${TTS_SPEAKER:-priya}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      STREAMING_ENABLED: ${STREAMING_ENABLED:-true}
     volumes:
       - janasathi-data:/data
     healthcheck:

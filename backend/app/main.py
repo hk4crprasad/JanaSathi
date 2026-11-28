@@ -1,7 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter
@@ -14,9 +14,11 @@ from app.db import Complaint, SessionRow, get_db, init_db
 from app.flow import engine, places, samples
 from app.flow import text as T
 from app.pdf.render import complaint_pdf
+from app.stream import voice
 from app.stt import get_stt
 from app.stt.base import STTError
 from app.tts import get_tts
+from app.turn import take_turn
 
 # Never log transcripts, phone numbers or audio: only states and error codes.
 log = logging.getLogger("janasathi")
@@ -130,11 +132,15 @@ def turn(
         transcript, lang_hint = (heard.transcript or "").strip(), heard.language_code
         silence = silence or not transcript
 
-    result = engine.handle_turn(s, transcript, silence=silence, lang_hint=lang_hint)
-    db.commit()
+    result = take_turn(db, s, transcript, silence=silence, lang_hint=lang_hint)
     result["reply_audio"] = get_tts().synthesize(result["reply_text"], result["language"] or "en")
-    log.info("turn state=%s error=%s", result["state"], result["error_code"])
     return result
+
+
+# Real-time voice (Sarvam streaming STT/TTS). The frontend falls back to POST /api/turn when this is unavailable.
+@app.websocket("/ws/voice")
+async def ws_voice(ws: WebSocket, session_id: str = ""):
+    await voice.serve(ws, session_id)
 
 
 def stt_failure(s: SessionRow, code: str) -> dict:

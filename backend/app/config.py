@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     TTS_SPEAKER: str = "priya"
     CORS_ORIGINS: str = "*"
     RATE_LIMIT_ENABLED: bool = True
+    STREAMING_ENABLED: bool = True  # /ws/voice real-time voice; the browser falls back to REST when off
 
 
 settings = Settings()
