@@ -99,7 +99,8 @@ class VoiceClient {
   }
 
   private audioCtx() {
-    this.ctx ??= new AudioContext()
+    // 'playback' = larger output buffers: no crackle on cheap Android phones (capture latency doesn't matter here)
+    this.ctx ??= new AudioContext({ latencyHint: 'playback' })
     if (this.ctx.state === 'suspended') void this.ctx.resume()
     return this.ctx
   }
@@ -228,13 +229,15 @@ class VoiceClient {
   }
 
   /** Open the mic once and keep it; frames reach the server only while `sending`. */
+  // Echo cancellation is off on purpose: with it, Android switches to 'voice call' audio mode while the mic is open and
+  // replies sound broken. We don't need it: no mic audio is sent while a reply plays.
   private async openMic(): Promise<'ok' | 'MIC_BLOCKED' | 'NO_WORKLET'> {
     if (this.mic?.stream.active) return 'ok'
     this.releaseMic()
     const ctx = this.audioCtx()
     let stream: MediaStream
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true } })
     } catch {
       return 'MIC_BLOCKED'
     }
@@ -432,7 +435,7 @@ class VoiceClient {
     const gen = this.newPlayback()
     this.ctxPlaying = true
     this.rate = rate
-    this.nextAt = this.audioCtx().currentTime + 0.08 // small lead so the first chunk is not late
+    this.nextAt = this.audioCtx().currentTime + 0.3 // jitter cushion: chunks arriving a bit late over mobile data leave no gap
     this.set({ state: 'speaking' })
     return gen
   }
@@ -442,7 +445,8 @@ class VoiceClient {
     const src = ctx.createBufferSource()
     src.buffer = buf
     src.connect(ctx.destination)
-    const at = Math.max(ctx.currentTime, this.nextAt) // gapless: start exactly where the previous chunk ends
+    // gapless: start exactly where the previous chunk ends; after an underrun, re-buffer a little instead of stuttering
+    const at = this.nextAt > ctx.currentTime ? this.nextAt : ctx.currentTime + 0.15
     src.start(at)
     this.nextAt = at + buf.duration
     this.sources.add(src)
