@@ -383,7 +383,10 @@ export default function App() {
                     <input
                       type="checkbox"
                       checked={handsFree}
-                      onChange={(e) => setHandsFree(e.target.checked)}
+                      onChange={(e) => {
+                        setHandsFree(e.target.checked)
+                        if (!e.target.checked && voice.state !== 'listening') voice.releaseMic() // tap-per-turn mode: free the mic now
+                      }}
                       className="h-7 w-7 shrink-0 accent-green-800"
                     />
                     {STR.handsFree[ui]}

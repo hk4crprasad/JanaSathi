@@ -37,7 +37,7 @@ const THINK_MAX_MS = 25_000 // stop/final sent but no turn came back
 // and drops the real audio. The backend always sends audio, reply_audio, or gives up within its own timeouts.
 const AUDIO_WAIT_MS = 6_000
 const RELISTEN_MS = 400
-const MAX_EMPTY = 3 // this many silent turns in a row -> stop re-opening the mic
+const MAX_EMPTY = 2 // silent turns in a row before hands-free stops: one spoken re-prompt, then one long quiet wait
 const OPEN_WAIT_MS = 3_000 // a tap waits this long for the socket before using the REST recorder
 const LISTENING_WAIT_MS = 5_000 // the server answers "listening" only after its STT session opens (0.3-1 s)
 const PING_MS = 20_000
@@ -58,7 +58,10 @@ class VoiceClient {
   private retry = 0
   private ctx: AudioContext | null = null // one context for capture and playback, unlocked by the first tap
   private workletReady = false
-  private cap: { stream: MediaStream; src: MediaStreamAudioSourceNode; node: AudioWorkletNode } | null = null
+  // The mic stays open for the whole conversation (re-opening it every turn flashes the mic indicator and beeps on
+  // Android); between turns we only stop sending its audio.
+  private mic: { stream: MediaStream; src: MediaStreamAudioSourceNode; node: AudioWorkletNode } | null = null
+  private sending = false
   private timers = new Map<string, number>()
   private startSeq = 0 // bumped by cancel() so an in-flight start() gives up
   private stopRequested = false // released before the mic was ready (hold-to-talk)
@@ -184,11 +187,8 @@ class VoiceClient {
     const live = () => tok === this.startSeq
     this.stopRequested = false
     this.set({ state: 'listening', level: 0, partialText: '', errorCode: null })
-    const ctx = this.audioCtx()
-    let stream: MediaStream | undefined
     // true = handled (even if with an error); false = caller should use the REST recorder
     const bail = (code: string | null, handled: boolean) => {
-      stream?.getTracks().forEach((t) => t.stop())
       if (live()) this.fail(code)
       return handled
     }
@@ -196,19 +196,13 @@ class VoiceClient {
     const ws = await this.waitOpen()
     if (!live()) return true
     if (!ws) return bail(null, false)
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-    } catch {
-      return bail('MIC_BLOCKED', true)
-    }
-    if (!live()) return bail(null, true)
-    try {
-      if (!this.workletReady) await ctx.audioWorklet.addModule('/pcm-worklet.js')
-      this.workletReady = true
-    } catch {
+    const mic = await this.openMic()
+    if (mic === 'MIC_BLOCKED') return bail('MIC_BLOCKED', true)
+    if (mic === 'NO_WORKLET') {
       this.markUnavailable() // no AudioWorklet (old browser): REST recorder
       return bail(null, false)
     }
+    if (!live()) return bail(null, true)
     // Stream right away: the backend buffers frames until its STT session is open and only then says "listening".
     const confirmed = new Promise<string>((resolve) => {
       this.handshake = resolve
@@ -216,16 +210,8 @@ class VoiceClient {
     })
     this.dropAudioFor = this.turnSeq // a new start cancels the server's reply: ignore its stale audio
     ws.send('{"type":"start"}')
-    const src = ctx.createMediaStreamSource(stream)
-    const node = new AudioWorkletNode(ctx, 'pcm-capture')
-    node.port.onmessage = (e: MessageEvent<{ pcm: ArrayBuffer; rms: number }>) => {
-      if (ws.readyState === WebSocket.OPEN) ws.send(e.data.pcm)
-      this.set({ level: Math.min(1, Math.round(e.data.rms * 6 * 20) / 20) }) // rounded so React skips most renders
-    }
-    src.connect(node)
-    node.connect(ctx.destination) // output is silence; some browsers only run connected nodes
-    this.cap = { stream, src, node }
-    this.arm('noSpeech', NO_SPEECH_MS, this.endListening)
+    this.sending = true
+    this.arm('noSpeech', this.noSpeechMs(), this.endListening)
     this.arm('max', MAX_LISTEN_MS, this.endListening)
     if (this.stopRequested) this.endListening()
 
@@ -241,36 +227,79 @@ class VoiceClient {
     return true
   }
 
+  /** Open the mic once and keep it; frames reach the server only while `sending`. */
+  private async openMic(): Promise<'ok' | 'MIC_BLOCKED' | 'NO_WORKLET'> {
+    if (this.mic?.stream.active) return 'ok'
+    this.releaseMic()
+    const ctx = this.audioCtx()
+    let stream: MediaStream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    } catch {
+      return 'MIC_BLOCKED'
+    }
+    try {
+      if (!this.workletReady) await ctx.audioWorklet.addModule('/pcm-worklet.js')
+      this.workletReady = true
+    } catch {
+      stream.getTracks().forEach((t) => t.stop())
+      return 'NO_WORKLET'
+    }
+    const src = ctx.createMediaStreamSource(stream)
+    const node = new AudioWorkletNode(ctx, 'pcm-capture')
+    node.port.onmessage = (e: MessageEvent<{ pcm: ArrayBuffer; rms: number }>) => {
+      if (!this.sending) return
+      if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(e.data.pcm)
+      this.set({ level: Math.min(1, Math.round(e.data.rms * 6 * 20) / 20) }) // rounded so React skips most renders
+    }
+    src.connect(node)
+    node.connect(ctx.destination) // output is silence; some browsers only run connected nodes
+    this.mic = { stream, src, node }
+    return 'ok'
+  }
+
+  /** Close the mic for real (conversation over, Start over, hands-free off, errors). */
+  releaseMic = () => {
+    this.stopCapture()
+    const m = this.mic
+    this.mic = null
+    if (m) {
+      m.node.port.onmessage = null
+      m.src.disconnect()
+      m.node.disconnect()
+      m.stream.getTracks().forEach((t) => t.stop())
+    }
+  }
+
+  // First silence gets the spoken "I didn't hear anything"; after that, wait quietly instead of nagging every 6 s.
+  private noSpeechMs() {
+    return this.empty ? MAX_LISTEN_MS : NO_SPEECH_MS
+  }
+
   stop = () => {
-    if (this.cap) this.endListening()
+    if (this.sending) this.endListening()
     else if (this.snap.state === 'listening') this.stopRequested = true
   }
 
   // User tapped stop (or a timer fired): the server finalizes and answers with a turn.
   private endListening = () => {
-    if (this.snap.state !== 'listening' || !this.cap) return
+    if (this.snap.state !== 'listening' || !this.sending) return
     if (this.ws?.readyState === WebSocket.OPEN) this.ws.send('{"type":"stop"}')
     this.stopCapture()
     this.set({ state: 'thinking' })
     this.arm('think', THINK_MAX_MS, () => this.fail('NETWORK'))
   }
 
+  // Stop sending mic audio (the mic itself stays open between turns).
   private stopCapture() {
     this.clear('noSpeech')
     this.clear('max')
-    const c = this.cap
-    this.cap = null
-    if (c) {
-      c.node.port.onmessage = null
-      c.src.disconnect()
-      c.node.disconnect()
-      c.stream.getTracks().forEach((t) => t.stop())
-    }
+    this.sending = false
     this.set({ level: 0 })
   }
 
   private fail(code: string | null) {
-    this.stopCapture()
+    this.releaseMic()
     this.clear('think')
     this.reply = null
     this.set({ state: 'idle', errorCode: code })
@@ -282,7 +311,7 @@ class VoiceClient {
     switch (m.type) {
       case 'listening':
         this.handshake?.('listening')
-        if (this.timers.has('noSpeech')) this.arm('noSpeech', NO_SPEECH_MS, this.endListening) // count from when the server really listens
+        if (this.timers.has('noSpeech')) this.arm('noSpeech', this.noSpeechMs(), this.endListening) // count from when the server really listens
         break
       case 'speech_start':
         this.clear('noSpeech')
@@ -343,7 +372,9 @@ class VoiceClient {
     this.stopCapture()
     this.empty = t.transcript.trim() ? 0 : this.empty + 1
     const ended = t.state === 'FINAL' || t.state === 'CANCELLED'
-    this.reply = { text: t.reply_text, language: t.language, listen: !ended && !t.show_typing && this.empty < MAX_EMPTY }
+    const listen = !ended && !t.show_typing && this.empty < MAX_EMPTY && this.getOpts().autoListen
+    if (!listen) this.releaseMic() // nothing more to hear: let the phone's mic indicator go off
+    this.reply = { text: t.reply_text, language: t.language, listen }
     this.set({ state: 'thinking', partialText: '' })
     this.getOpts().onTurn(t)
     if (t.reply_audio) void this.playDataUrl(t.reply_audio)
@@ -362,14 +393,7 @@ class VoiceClient {
   greet = (text: string, language: string | null) => {
     this.reply = { text, language, listen: true }
     this.say()
-    void (async () => {
-      try {
-        const s = await navigator.mediaDevices.getUserMedia({ audio: true })
-        s.getTracks().forEach((t) => t.stop())
-      } catch {
-        this.set({ errorCode: 'MIC_BLOCKED' })
-      }
-    })()
+    void this.openMic().then((r) => r === 'MIC_BLOCKED' && this.set({ errorCode: 'MIC_BLOCKED' })) // inside the tap (iOS)
   }
 
   private newPlayback() {
@@ -483,7 +507,7 @@ class VoiceClient {
   cancel = () => {
     this.startSeq++
     this.interrupt()
-    this.stopCapture()
+    this.releaseMic()
     this.clear('think')
     this.empty = 0
     if (this.snap.state !== 'idle') this.set({ state: 'idle' })
@@ -511,5 +535,5 @@ export function useStreamingVoice(opts: Options) {
     [client],
   )
 
-  return { ...snap, start: client.start, stop: client.stop, unlock: client.unlock, greet: client.greet, interrupt: client.interrupt, cancel: client.cancel }
+  return { ...snap, start: client.start, stop: client.stop, unlock: client.unlock, greet: client.greet, interrupt: client.interrupt, cancel: client.cancel, releaseMic: client.releaseMic }
 }
