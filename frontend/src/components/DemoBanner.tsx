@@ -10,13 +10,22 @@ export default function DemoBanner({ config }: { config: Config | null }) {
   ].filter(Boolean)
 
   return (
-    <div role="status" className="w-full bg-yellow-300 px-4 py-3 text-black">
-      <p className="text-base font-bold">DEMO MODE – speech/AI keys not set</p>
-      {lines.map((line) => (
-        <p key={String(line)} className="text-sm">
-          {line}
-        </p>
-      ))}
+    <div role="status" lang="en" className="w-full bg-yellow-300 text-black">
+    <details className="page-width">
+      <summary className="flex min-h-14 cursor-pointer flex-col justify-center py-1">
+        <span className="text-sm font-bold">DEMO MODE – speech/AI keys not set</span>
+        <span lang="or" className="text-sm">
+          ଡେମୋ ମୋଡ୍ – ସ୍ପିଚ୍/AI କି ସେଟ୍ ହୋଇନାହିଁ
+        </span>
+      </summary>
+      <div className="pb-2">
+        {lines.map((line) => (
+          <p key={String(line)} className="text-sm">
+            {line}
+          </p>
+        ))}
+      </div>
+    </details>
     </div>
   )
 }

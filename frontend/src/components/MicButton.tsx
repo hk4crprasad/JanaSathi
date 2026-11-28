@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import type { MouseEvent, PointerEvent } from 'react'
+import { STR, toLang } from '../strings'
 
 export type MicState = 'idle' | 'listening' | 'thinking' | 'speaking'
 
@@ -7,19 +8,13 @@ interface Props {
   state: MicState
   level?: number // 0..1 mic volume, drives the outer ring
   disabled?: boolean
+  language: string | null
   onStart: () => void
   onStop: () => void
   onInterrupt: () => void // tapped while the reply is playing
 }
 
 const HOLD_MS = 300 // press longer than this = hold-to-talk, release sends
-
-const LABEL: Record<MicState, string> = {
-  idle: 'Tap to speak',
-  listening: 'Listening... tap to stop',
-  thinking: 'Thinking...',
-  speaking: 'Speaking... tap to stop',
-}
 
 const COLOR: Record<MicState, string> = {
   idle: 'bg-green-800 active:bg-green-900',
@@ -28,9 +23,16 @@ const COLOR: Record<MicState, string> = {
   speaking: 'bg-blue-800',
 }
 
-export default function MicButton({ state, level = 0, disabled, onStart, onStop, onInterrupt }: Props) {
+export default function MicButton({ state, level = 0, disabled, language, onStart, onStop, onInterrupt }: Props) {
   const ring = Math.min(Math.max(level, 0), 1)
   const pressStart = useRef(0) // set only when this press started the recording
+  const ui = toLang(language)
+  const label = {
+    idle: STR.micIdle[ui],
+    listening: STR.micListening[ui],
+    thinking: STR.micThinking[ui],
+    speaking: STR.micSpeaking[ui],
+  }[state]
 
   const toggle = () => {
     if (state === 'idle') onStart()
@@ -50,17 +52,18 @@ export default function MicButton({ state, level = 0, disabled, onStart, onStop,
   const click = (e: MouseEvent) => e.detail === 0 && toggle()
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="relative flex h-[min(70vw,280px)] w-[min(70vw,280px)] items-center justify-center">
+    <div className="flex flex-col items-center gap-2" lang={ui}>
+      {/* shrinks on short screens so the button stays on screen without scrolling */}
+      <div className="relative flex size-(--mic) items-center justify-center [--mic:min(50vw,28vh,240px)] md:[--mic:min(30vw,42vh,280px)]">
         {/* volume ring */}
         <span
           aria-hidden
-          className="absolute inset-0 rounded-full bg-red-300 transition-transform duration-100"
+          className="vol-ring absolute inset-0 rounded-full bg-red-300 transition-transform duration-100"
           style={{ transform: `scale(${1 + ring * 0.25})`, opacity: state === 'listening' ? 0.6 : 0 }}
         />
         <button
           type="button"
-          aria-label={LABEL[state]}
+          aria-label={label}
           aria-pressed={state === 'listening'}
           disabled={disabled || state === 'thinking'}
           onPointerDown={down}
@@ -68,7 +71,7 @@ export default function MicButton({ state, level = 0, disabled, onStart, onStop,
           onPointerCancel={up}
           onContextMenu={(e) => e.preventDefault()}
           onClick={click}
-          className={`relative flex h-full w-full touch-none select-none items-center justify-center rounded-full text-white shadow-xl [-webkit-touch-callout:none] focus:outline-none focus-visible:ring-8 focus-visible:ring-yellow-300 ${COLOR[state]} ${
+          className={`relative flex h-full w-full touch-none select-none items-center justify-center rounded-full text-white shadow-xl [-webkit-touch-callout:none] ${COLOR[state]} ${
             state === 'thinking' ? 'animate-pulse' : ''
           }`}
         >
@@ -78,10 +81,10 @@ export default function MicButton({ state, level = 0, disabled, onStart, onStop,
           </svg>
         </button>
       </div>
-      <p className="text-xl font-semibold" aria-live="polite">
-        {LABEL[state]}
+      <p className="text-center text-xl font-semibold" aria-live="polite">
+        {label}
       </p>
-      {state === 'idle' && <p className="-mt-3 text-base text-stone-700">or hold the button while you talk</p>}
+      {state === 'idle' && <p className="-mt-2 text-center text-base text-stone-700">{STR.micHold[ui]}</p>}
     </div>
   )
 }

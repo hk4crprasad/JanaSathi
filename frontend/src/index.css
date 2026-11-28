@@ -1,5 +1,55 @@
 @import "tailwindcss";
 
+/* Bundled so Odia renders on phones with no Odia system font. Noto Sans has no Devanagari: Hindi uses the phone's own font. */
+@font-face {
+  font-family: "Noto Sans";
+  src: url("/fonts/NotoSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans";
+  src: url("/fonts/NotoSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans Oriya";
+  src: url("/fonts/NotoSansOriya-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0B00-0B7F, U+200C-200D, U+0964-0965;
+}
+@font-face {
+  font-family: "Noto Sans Oriya";
+  src: url("/fonts/NotoSansOriya-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0B00-0B7F, U+200C-200D, U+0964-0965;
+}
+
+@theme {
+  --font-sans: "Noto Sans", "Noto Sans Oriya", system-ui, sans-serif;
+  /* generous line height so Odia/Devanagari marks above and below the line are never clipped */
+  --text-sm--line-height: 1.6;
+  --text-base--line-height: 1.6;
+  --text-lg--line-height: 1.6;
+  --text-xl--line-height: 1.6;
+  --text-2xl--line-height: 1.6;
+}
+
+/* Phone: one 28rem column. Tablet and up: a wide centred container that holds two columns. */
+@utility page-width {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 28rem;
+  padding-inline: 1rem;
+  @media (min-width: 48rem) {
+    max-width: 1100px;
+    padding-inline: 2rem;
+  }
+}
+
 html,
 body,
 #root {
@@ -10,5 +60,33 @@ body {
   margin: 0;
   background: #fafaf9;
   color: #1c1917;
+  font-size: 1.125rem; /* 18px base */
+  line-height: 1.6;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Odia and Devanagari stack marks vertically: even more room. Beats Tailwind's per-size line heights (unlayered). */
+:lang(or),
+:lang(hi) {
+  line-height: 1.75;
+}
+
+/* Two-tone ring (yellow inside, dark outside) stays visible on white, green and red alike. */
+:focus-visible {
+  outline: 3px solid #1c1917;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fde047;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .vol-ring {
+    transform: none !important;
+  }
 }

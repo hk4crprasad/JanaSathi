@@ -5,7 +5,6 @@ export type RecorderResult = { blob: Blob } | { silence: true }
 const MAX_MS = 25_000 // Sarvam REST limit is ~30 s
 const SILENCE_MS = 6_000 // no speech this long after start -> give up
 const SPEECH_RMS = 0.04
-const MIC_BLOCKED = 'Microphone blocked — use the typing box'
 
 type Finish = 'send' | 'silence' | 'discard'
 
@@ -13,7 +12,7 @@ type Finish = 'send' | 'silence' | 'discard'
 export function useRecorder(onDone: (r: RecorderResult) => void) {
   const [recording, setRecording] = useState(false)
   const [level, setLevel] = useState(0) // 0..1, for the volume ring
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<'MIC_BLOCKED' | null>(null) // an error code; App shows the toast text
   const finishRef = useRef<((how: Finish) => void) | null>(null)
   const starting = useRef(false) // waiting on the permission prompt
   const cancelStart = useRef(false)
@@ -91,7 +90,7 @@ export function useRecorder(onDone: (r: RecorderResult) => void) {
     } catch {
       stream?.getTracks().forEach((t) => t.stop())
       void ctx?.close()
-      setError(MIC_BLOCKED)
+      setError('MIC_BLOCKED')
     } finally {
       starting.current = false
     }
