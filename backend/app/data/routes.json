@@ -1,0 +1,92 @@
+{
+  "routes": [
+    {
+      "id": "cpgrams",
+      "name": "CPGRAMS - Government of India grievance portal",
+      "name_or": "CPGRAMS - ଭାରତ ସରକାରଙ୍କ ଅଭିଯୋଗ ପୋର୍ଟାଲ୍",
+      "url": "https://pgportal.gov.in",
+      "how": "Lodge your grievance on the portal at any time, free of charge.",
+      "how_or": "ଯେକୌଣସି ସମୟରେ, ବିନା ଶୁଳ୍କରେ ପୋର୍ଟାଲରେ ଆପଣଙ୍କ ଅଭିଯୋଗ ଦାଖଲ କରନ୍ତୁ।",
+      "categories": ["all"],
+      "source_url": "https://pgportal.gov.in",
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "jana-sunani",
+      "name": "Jana Sunani - Odisha Government public grievance portal",
+      "name_or": "ଜନଶୁଣାଣି - ଓଡ଼ିଶା ସରକାରଙ୍କ ଜନ ଅଭିଯୋଗ ପୋର୍ଟାଲ୍",
+      "url": "https://janasunani.odisha.gov.in",
+      "how": "Register your grievance on the portal, or send \"Hi\" on WhatsApp to 6370951930.",
+      "how_or": "ପୋର୍ଟାଲରେ ଅଭିଯୋଗ ପଞ୍ଜିକରଣ କରନ୍ତୁ, କିମ୍ବା ହ୍ଵାଟ୍ସଆପ୍‌ରେ 6370951930 କୁ \"Hi\" ପଠାନ୍ତୁ।",
+      "categories": ["all"],
+      "source_url": "https://janasunani.odisha.gov.in",
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "basudha-1916",
+      "name": "BASUDHA helpline 1916 - rural drinking water (Odisha PR&DW Department)",
+      "name_or": "ବସୁଧା ହେଲ୍ପଲାଇନ୍ 1916 - ଗ୍ରାମାଞ୍ଚଳ ପାନୀୟ ଜଳ (ପଞ୍ଚାୟତିରାଜ ଓ ପାନୀୟ ଜଳ ବିଭାଗ)",
+      "url": "https://panchayat.odisha.gov.in",
+      "how": "Call the toll-free number 1916 to register a complaint about a drinking water supply project.",
+      "how_or": "ପାନୀୟ ଜଳ ଯୋଗାଣ ପ୍ରକଳ୍ପ ବିଷୟରେ ଅଭିଯୋଗ ପାଇଁ ଟୋଲ୍ ଫ୍ରି ନମ୍ବର 1916 କୁ ଫୋନ୍ କରନ୍ତୁ।",
+      "categories": ["water"],
+      "source_url": "https://odisha.gov.in/sites/default/files/2026-03/RFP_Establishment%20and%20Operation%20of%20Grievance%20Management%20System%20through%20Call%20Centre.pdf",
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "pheo-fault",
+      "name": "Public Health Engineering Organisation (PHEO) - water supply fault",
+      "name_or": "ପବ୍ଲିକ୍ ହେଲଥ୍ ଇଞ୍ଜିନିୟରିଂ ଅର୍ଗାନାଇଜେସନ୍ (PHEO) - ଜଳ ଯୋଗାଣ ତ୍ରୁଟି",
+      "url": "http://publichealthodisha.nic.in/",
+      "how": "Call the toll-free number 1800-3456783 to report no water supply or a leaking pipeline.",
+      "how_or": "ଜଳ ଯୋଗାଣ ବନ୍ଦ କିମ୍ବା ପାଇପ୍ ଲିକ୍ ହେଉଥିଲେ ଟୋଲ୍ ଫ୍ରି ନମ୍ବର 1800-3456783 କୁ ଫୋନ୍ କରନ୍ତୁ।",
+      "categories": ["water"],
+      "source_url": "http://publichealthodisha.nic.in/",
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "tpcodl",
+      "name": "TPCODL - TP Central Odisha Distribution Limited (electricity)",
+      "name_or": "TPCODL - ଟିପି ସେଣ୍ଟ୍ରାଲ୍ ଓଡ଼ିଶା ଡିଷ୍ଟ୍ରିବ୍ୟୁସନ୍ ଲିମିଟେଡ୍ (ବିଦ୍ୟୁତ୍)",
+      "url": "https://www.tpcentralodisha.com",
+      "how": "Call the toll-free helpline 1912 or use the Complaint link on the website. Use this company if it supplies your area.",
+      "how_or": "ଟୋଲ୍ ଫ୍ରି ହେଲ୍ପଲାଇନ୍ 1912 କୁ ଫୋନ୍ କରନ୍ତୁ କିମ୍ବା ୱେବ୍‌ସାଇଟ୍‌ର ଅଭିଯୋଗ ଲିଙ୍କ୍ ବ୍ୟବହାର କରନ୍ତୁ। ଆପଣଙ୍କ ଅଞ୍ଚଳରେ ଏହି କମ୍ପାନୀ ବିଦ୍ୟୁତ୍ ଦେଉଥିଲେ ଏହାକୁ ଜଣାନ୍ତୁ।",
+      "categories": ["electricity"],
+      "source_url": "https://www.tpcentralodisha.com",
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "tpsodl",
+      "name": "TPSODL - TP Southern Odisha Distribution Limited (electricity)",
+      "name_or": "TPSODL - ଟିପି ସାଉଥ୍ ଓଡ଼ିଶା ଡିଷ୍ଟ୍ରିବ୍ୟୁସନ୍ ଲିମିଟେଡ୍ (ବିଦ୍ୟୁତ୍)",
+      "url": "https://www.tpsouthernodisha.com",
+      "how": "Call the toll-free helpline 1912 or use the Complaint link on the website. Use this company if it supplies your area.",
+      "how_or": "ଟୋଲ୍ ଫ୍ରି ହେଲ୍ପଲାଇନ୍ 1912 କୁ ଫୋନ୍ କରନ୍ତୁ କିମ୍ବା ୱେବ୍‌ସାଇଟ୍‌ର ଅଭିଯୋଗ ଲିଙ୍କ୍ ବ୍ୟବହାର କରନ୍ତୁ। ଆପଣଙ୍କ ଅଞ୍ଚଳରେ ଏହି କମ୍ପାନୀ ବିଦ୍ୟୁତ୍ ଦେଉଥିଲେ ଏହାକୁ ଜଣାନ୍ତୁ।",
+      "categories": ["electricity"],
+      "source_url": "https://www.tpsouthernodisha.com",
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "tpwodl",
+      "name": "TPWODL - TP Western Odisha Distribution Limited (electricity)",
+      "name_or": "TPWODL - ଟିପି ୱେଷ୍ଟର୍ଣ୍ଣ ଓଡ଼ିଶା ଡିଷ୍ଟ୍ରିବ୍ୟୁସନ୍ ଲିମିଟେଡ୍ (ବିଦ୍ୟୁତ୍)",
+      "url": "https://www.tpwesternodisha.com",
+      "how": "Call the toll-free helpline 1912. Use this company if it supplies your area.",
+      "how_or": "ଟୋଲ୍ ଫ୍ରି ହେଲ୍ପଲାଇନ୍ 1912 କୁ ଫୋନ୍ କରନ୍ତୁ। ଆପଣଙ୍କ ଅଞ୍ଚଳରେ ଏହି କମ୍ପାନୀ ବିଦ୍ୟୁତ୍ ଦେଉଥିଲେ ଏହାକୁ ଜଣାନ୍ତୁ।",
+      "categories": ["electricity"],
+      "source_url": "https://www.tpwesternodisha.com",
+      "checked": "2026-11-28"
+    },
+    {
+      "id": "tpnodl",
+      "name": "TPNODL - TP Northern Odisha Distribution Limited (electricity)",
+      "name_or": "TPNODL - ଟିପି ନର୍ଦ୍ଦର୍ଣ୍ଣ ଓଡ଼ିଶା ଡିଷ୍ଟ୍ରିବ୍ୟୁସନ୍ ଲିମିଟେଡ୍ (ବିଦ୍ୟୁତ୍)",
+      "url": "https://www.tpnodl.com",
+      "how": "Call the toll-free helpline 1912 or use the Complaint link on the website. Use this company if it supplies your area.",
+      "how_or": "ଟୋଲ୍ ଫ୍ରି ହେଲ୍ପଲାଇନ୍ 1912 କୁ ଫୋନ୍ କରନ୍ତୁ କିମ୍ବା ୱେବ୍‌ସାଇଟ୍‌ର ଅଭିଯୋଗ ଲିଙ୍କ୍ ବ୍ୟବହାର କରନ୍ତୁ। ଆପଣଙ୍କ ଅଞ୍ଚଳରେ ଏହି କମ୍ପାନୀ ବିଦ୍ୟୁତ୍ ଦେଉଥିଲେ ଏହାକୁ ଜଣାନ୍ତୁ।",
+      "categories": ["electricity"],
+      "source_url": "https://www.tpnodl.com",
+      "checked": "2026-11-28"
+    }
+  ]
+}

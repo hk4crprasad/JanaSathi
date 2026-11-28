@@ -1,0 +1,576 @@
+{
+ "source": "Odisha Reference Annual 2017, \"List of Districts, Sub-divisions, Tahsils and Blocks of Odisha\" (Government of Odisha, Planning & Convergence Dept): https://magazines.odisha.gov.in/orissaannualreference/ORA-2017/pdf/page-288-294.pdf ; 314-block total re-confirmed in Panchayati Raj & Drinking Water Dept Annual Activity Report 2025-26: https://panchayat.odisha.gov.in/sites/default/files/2026-02/Annual%20activity%20Report%202025-26%20english_0.pdf ; spellings cross-checked with ORA-2011 and the ST&SC Dept TSP blocks list https://stsc.odisha.gov.in/sites/default/files/2024-02/TSP%20Blocks%28121%29_0.pdf",
+ "districts": [
+  {
+   "name": "Angul",
+   "name_or": "ଅନୁଗୁଳ",
+   "aliases": [
+    "Anugul"
+   ],
+   "blocks": [
+    "Angul",
+    "Athmallik",
+    "Banarpal",
+    "Chhendipada",
+    "Kaniha",
+    "Kishorenagar",
+    "Pallahara",
+    "Talcher"
+   ]
+  },
+  {
+   "name": "Balangir",
+   "name_or": "ବଲାଙ୍ଗୀର",
+   "aliases": [
+    "Bolangir"
+   ],
+   "blocks": [
+    "Agalpur",
+    "Balangir",
+    "Bangomunda",
+    "Belpara",
+    "Deogaon",
+    "Gudvella",
+    "Khaprakhol",
+    "Loisingha",
+    "Muribahal",
+    "Patnagarh",
+    "Puintala",
+    "Saintala",
+    "Titlagarh",
+    "Tureikela"
+   ]
+  },
+  {
+   "name": "Balasore",
+   "name_or": "ବାଲେଶ୍ୱର",
+   "aliases": [
+    "Baleshwar",
+    "Baleswar"
+   ],
+   "blocks": [
+    "Bahanaga",
+    "Balasore",
+    "Baliapal",
+    "Basta",
+    "Bhograi",
+    "Jaleswar",
+    "Khaira",
+    "Nilagiri",
+    "Oupada",
+    "Remuna",
+    "Simulia",
+    "Soro"
+   ]
+  },
+  {
+   "name": "Bargarh",
+   "name_or": "ବରଗଡ଼",
+   "aliases": [
+    "Baragarh"
+   ],
+   "blocks": [
+    "Ambabhona",
+    "Attabira",
+    "Barapali",
+    "Bargarh",
+    "Bhatli",
+    "Bheden",
+    "Bijepur",
+    "Gaisilet",
+    "Jharbandh",
+    "Paikmal",
+    "Rajborasambar",
+    "Sohela"
+   ]
+  },
+  {
+   "name": "Bhadrak",
+   "name_or": "ଭଦ୍ରକ",
+   "aliases": [],
+   "blocks": [
+    "Basudevpur",
+    "Bhadrak",
+    "Bhandaripokhari",
+    "Bonth",
+    "Chandabali",
+    "Dhamnagar",
+    "Tihidi"
+   ]
+  },
+  {
+   "name": "Boudh",
+   "name_or": "ବୌଦ୍ଧ",
+   "aliases": [
+    "Baudh"
+   ],
+   "blocks": [
+    "Boudh",
+    "Harabhanga",
+    "Kantamal"
+   ]
+  },
+  {
+   "name": "Cuttack",
+   "name_or": "କଟକ",
+   "aliases": [
+    "Katak"
+   ],
+   "blocks": [
+    "Athagarh",
+    "Banki",
+    "Banki-Dampara",
+    "Baramba",
+    "Baranga",
+    "Cuttack Sadar",
+    "Kantapara",
+    "Mahanga",
+    "Narasinghpur",
+    "Niali",
+    "Nischintkoili",
+    "Salipur",
+    "Tangi-Choudwar",
+    "Tigiria"
+   ]
+  },
+  {
+   "name": "Deogarh",
+   "name_or": "ଦେବଗଡ଼",
+   "aliases": [
+    "Debagarh"
+   ],
+   "blocks": [
+    "Barkote",
+    "Riamal",
+    "Tileibani"
+   ]
+  },
+  {
+   "name": "Dhenkanal",
+   "name_or": "ଢେଙ୍କାନାଳ",
+   "aliases": [],
+   "blocks": [
+    "Bhuban",
+    "Dhenkanal Sadar",
+    "Gandia",
+    "Hindol",
+    "Kamakshyanagar",
+    "Kankadahad",
+    "Odapada",
+    "Parjang"
+   ]
+  },
+  {
+   "name": "Gajapati",
+   "name_or": "ଗଜପତି",
+   "aliases": [
+    "Paralakhemundi"
+   ],
+   "blocks": [
+    "Guma",
+    "Kasinagar",
+    "Mohana",
+    "Nuagad",
+    "Paralakhemundi",
+    "R. Udayagiri",
+    "Rayagada"
+   ]
+  },
+  {
+   "name": "Ganjam",
+   "name_or": "ଗଞ୍ଜାମ",
+   "aliases": [],
+   "blocks": [
+    "Aska",
+    "Belaguntha",
+    "Bhanjanagar",
+    "Buguda",
+    "Chhatrapur",
+    "Chikiti",
+    "Dharakot",
+    "Digapahandi",
+    "Ganjam",
+    "Hinjilicut",
+    "Jagannath Prasad",
+    "K.S. Nagar",
+    "Khalikote",
+    "Kodala",
+    "Kukudakhandi",
+    "Patrapur",
+    "Polasara",
+    "Purusottampur",
+    "Rangeilunda",
+    "Sanakhemundi",
+    "Seragarh",
+    "Sorada"
+   ]
+  },
+  {
+   "name": "Jagatsinghpur",
+   "name_or": "ଜଗତସିଂହପୁର",
+   "aliases": [
+    "Jagatsinghapur"
+   ],
+   "blocks": [
+    "Balikuda",
+    "Biridi",
+    "Erasama",
+    "Jagatsinghpur",
+    "Kujanga",
+    "Naugaon",
+    "Raghunathpur",
+    "Tirtol"
+   ]
+  },
+  {
+   "name": "Jajpur",
+   "name_or": "ଯାଜପୁର",
+   "aliases": [
+    "Jajapur"
+   ],
+   "blocks": [
+    "Badachana",
+    "Bari",
+    "Binjharpur",
+    "Dangadi",
+    "Dasarathapur",
+    "Dharmasala",
+    "Jajpur",
+    "Korei",
+    "Rasulpur",
+    "Sukinda"
+   ]
+  },
+  {
+   "name": "Jharsuguda",
+   "name_or": "ଝାରସୁଗୁଡ଼ା",
+   "aliases": [],
+   "blocks": [
+    "Jharsuguda",
+    "Kirimira",
+    "Kolabira",
+    "Laikera",
+    "Lakhanpur"
+   ]
+  },
+  {
+   "name": "Kalahandi",
+   "name_or": "କଳାହାଣ୍ଡି",
+   "aliases": [],
+   "blocks": [
+    "Bhawanipatna",
+    "Dharmagarh",
+    "Golamunda",
+    "Jaipatna",
+    "Junagarh",
+    "Kalampur",
+    "Karlamunda",
+    "Kesinga",
+    "Koksara",
+    "Lanjigarh",
+    "Madanpur Rampur",
+    "Narla",
+    "Thuamul Rampur"
+   ]
+  },
+  {
+   "name": "Kandhamal",
+   "name_or": "କନ୍ଧମାଳ",
+   "aliases": [
+    "Kondhamal",
+    "Phulbani"
+   ],
+   "blocks": [
+    "Baliguda",
+    "Chakapada",
+    "Daringbadi",
+    "G. Udayagiri",
+    "Khajuripada",
+    "Kotagad",
+    "Nuagaon",
+    "Phiringia",
+    "Phulbani",
+    "Raikia",
+    "Tikabali",
+    "Tumudibandh"
+   ]
+  },
+  {
+   "name": "Kendrapara",
+   "name_or": "କେନ୍ଦ୍ରାପଡ଼ା",
+   "aliases": [
+    "Kendrapada"
+   ],
+   "blocks": [
+    "Aul",
+    "Derabish",
+    "Garadpur",
+    "Kendrapara",
+    "Mahakalpada",
+    "Marsaghai",
+    "Pattamundai",
+    "Rajkanika",
+    "Rajnagar"
+   ]
+  },
+  {
+   "name": "Keonjhar",
+   "name_or": "କେନ୍ଦୁଝର",
+   "aliases": [
+    "Kendujhar"
+   ],
+   "blocks": [
+    "Anandpur",
+    "Bansapal",
+    "Champua",
+    "Ghasipur",
+    "Ghatagaon",
+    "Harichandanpur",
+    "Hatadihi",
+    "Jhumpura",
+    "Joda",
+    "Keonjhar Gada",
+    "Patna",
+    "Saharpada",
+    "Telkoi"
+   ]
+  },
+  {
+   "name": "Khordha",
+   "name_or": "ଖୋର୍ଦ୍ଧା",
+   "aliases": [
+    "Khurda"
+   ],
+   "blocks": [
+    "Balianta",
+    "Balipatna",
+    "Banapur",
+    "Begunia",
+    "Bhubaneswar",
+    "Bolgarh",
+    "Chilika",
+    "Jatni",
+    "Khurda",
+    "Tangi"
+   ]
+  },
+  {
+   "name": "Koraput",
+   "name_or": "କୋରାପୁଟ",
+   "aliases": [],
+   "blocks": [
+    "Bandhugaon",
+    "Boipariguda",
+    "Boriguma",
+    "Dasmantapur",
+    "Jeypore",
+    "Koraput",
+    "Kotpad",
+    "Kundura",
+    "Lamataput",
+    "Laxmipur",
+    "Nandapur",
+    "Narayanpatna",
+    "Potangi",
+    "Similiguda"
+   ]
+  },
+  {
+   "name": "Malkangiri",
+   "name_or": "ମାଲକାନଗିରି",
+   "aliases": [
+    "Malkanagiri"
+   ],
+   "blocks": [
+    "Kalimela",
+    "Khairput",
+    "Korakunda",
+    "Kudumulguma",
+    "Malkangiri",
+    "Mathili",
+    "Podia"
+   ]
+  },
+  {
+   "name": "Mayurbhanj",
+   "name_or": "ମୟୂରଭଞ୍ଜ",
+   "aliases": [
+    "Mayurbhanja"
+   ],
+   "blocks": [
+    "Badasahi",
+    "Bahalda",
+    "Bangiriposi",
+    "Baripada",
+    "Betanati",
+    "Bijatala",
+    "Bisoi",
+    "Gopabandhunagar",
+    "Jamuda",
+    "Jashipur",
+    "Kaptipada",
+    "Karanjia",
+    "Khunta",
+    "Kuliana",
+    "Kusumi",
+    "Morada",
+    "Rairangpur",
+    "Raruan",
+    "Rasgovindpur",
+    "Samakhunta",
+    "Saraskana",
+    "Sukruli",
+    "Suliapada",
+    "Thakurmunda",
+    "Tiring",
+    "Udala"
+   ]
+  },
+  {
+   "name": "Nabarangpur",
+   "name_or": "ନବରଙ୍ଗପୁର",
+   "aliases": [
+    "Nawarangpur",
+    "Nabarangapur"
+   ],
+   "blocks": [
+    "Chandahandi",
+    "Dabugaon",
+    "Jharigaon",
+    "Kosagumunda",
+    "Nandahandi",
+    "Nawarangpur",
+    "Papadahandi",
+    "Raigarh",
+    "Tentulikhunti",
+    "Umarkote"
+   ]
+  },
+  {
+   "name": "Nayagarh",
+   "name_or": "ନୟାଗଡ଼",
+   "aliases": [],
+   "blocks": [
+    "Bhapur",
+    "Daspalla",
+    "Gania",
+    "Khandapara",
+    "Nayagarh",
+    "Nuagaon",
+    "Odagaon",
+    "Ranapur"
+   ]
+  },
+  {
+   "name": "Nuapada",
+   "name_or": "ନୂଆପଡ଼ା",
+   "aliases": [
+    "Nawapara",
+    "Nuapara"
+   ],
+   "blocks": [
+    "Boden",
+    "Khariar",
+    "Komna",
+    "Nuapada",
+    "Sinapalli"
+   ]
+  },
+  {
+   "name": "Puri",
+   "name_or": "ପୁରୀ",
+   "aliases": [],
+   "blocks": [
+    "Astaranga",
+    "Brahmagiri",
+    "Delanga",
+    "Gop",
+    "Kakatpur",
+    "Kanas",
+    "Krushnaprasad",
+    "Nimapara",
+    "Pipili",
+    "Puri Sadar",
+    "Satyabadi"
+   ]
+  },
+  {
+   "name": "Rayagada",
+   "name_or": "ରାୟଗଡ଼ା",
+   "aliases": [
+    "Rayagara"
+   ],
+   "blocks": [
+    "Bisamcuttack",
+    "Chandrapur",
+    "Gudari",
+    "Gunupur",
+    "Kalyansinghpur",
+    "Kasipur",
+    "Kolnara",
+    "Muniguda",
+    "Padmapur",
+    "Ramanguda",
+    "Rayagada"
+   ]
+  },
+  {
+   "name": "Sambalpur",
+   "name_or": "ସମ୍ବଲପୁର",
+   "aliases": [],
+   "blocks": [
+    "Bamra",
+    "Dhankauda",
+    "Jamankira",
+    "Jujumora",
+    "Kuchinda",
+    "Maneswar",
+    "Naktideuli",
+    "Rairakhol",
+    "Rengali"
+   ]
+  },
+  {
+   "name": "Subarnapur",
+   "name_or": "ସୁବର୍ଣ୍ଣପୁର",
+   "aliases": [
+    "Sonepur",
+    "Sonapur"
+   ],
+   "blocks": [
+    "Binika",
+    "Biramaharajpur",
+    "Dunguripalli",
+    "Sonepur",
+    "Tarbha",
+    "Ulunda"
+   ]
+  },
+  {
+   "name": "Sundargarh",
+   "name_or": "ସୁନ୍ଦରଗଡ଼",
+   "aliases": [
+    "Sundergarh"
+   ],
+   "blocks": [
+    "Badagaon",
+    "Balisankara",
+    "Bisra",
+    "Bonaigarh",
+    "Gurundia",
+    "Hemgir",
+    "Koira",
+    "Kuanrmunda",
+    "Kutra",
+    "Lahunipada",
+    "Lathikata",
+    "Lephripara",
+    "Nuagaon",
+    "Rajgangpur",
+    "Subdega",
+    "Sundergarh",
+    "Tangarpali"
+   ]
+  }
+ ]
+}

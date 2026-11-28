@@ -1,0 +1,13 @@
+{
+  "name": "JanaSathi AI",
+  "short_name": "JanaSathi",
+  "description": "Your Voice, Your Rights – voice-first civic complaint assistant",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#166534",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
